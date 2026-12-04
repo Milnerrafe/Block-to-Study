@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Site Gate",
+  "version": "1.0.0",
+  "description": "Shows your custom block page on selected sites until your JavaScript allows access.",
+  "permissions": ["storage", "webNavigation"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "options.html",
+    "default_title": "Site Gate"
+  }
+}

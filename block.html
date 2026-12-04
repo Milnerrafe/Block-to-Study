@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Site blocked — demo</title>
+    <link rel="stylesheet" href="block.css" />
+  </head>
+  <body>
+    <main>
+      <h1 id="site-name">This site is blocked</h1>
+
+      <p class="demo-note">
+        This is a <strong>demo block page</strong>. It shows the three things
+        your page gets from the extension:
+      </p>
+      <ul class="demo-note">
+        <li><code>window.blockedSite</code> — the hostname that was blocked</li>
+        <li><code>window.blockedUrl</code> — the full URL that was requested</li>
+        <li><code>allowThrough()</code> — call it to continue to the site</li>
+      </ul>
+
+      <p id="countdown-line">
+        Continue unlocks in <strong id="countdown">5</strong> seconds…
+      </p>
+
+      <button id="continue" disabled>Continue to site</button>
+
+      <p class="demo-note">
+        Replace <code>block.html</code>, <code>block.css</code> and
+        <code>block.js</code> with your own page. Keep your JavaScript in
+        <code>block.js</code> (inline <code>&lt;script&gt;</code> blocks do not
+        run on extension pages). The extension files <code>gate.html</code> and
+        <code>gate.js</code> never need editing.
+      </p>
+    </main>
+    <script src="block.js"></script>
+  </body>
+</html>

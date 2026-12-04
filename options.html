@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Site Gate — Settings</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Site Gate — Settings</h1>
+
+      <section>
+        <h2>Blocked sites</h2>
+        <p class="hint">
+          Enter a domain, e.g. <code>example.com</code>. Subdomains
+          (<code>www.example.com</code>) are included.
+        </p>
+        <form id="add-form">
+          <input
+            type="text"
+            id="site-input"
+            placeholder="example.com"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="submit" id="add">Add</button>
+        </form>
+        <ul id="sites"></ul>
+        <p class="hint" id="empty-note">No sites configured.</p>
+      </section>
+
+      <section>
+        <h2>Re-block timeout</h2>
+        <p class="hint">
+          After you pass the block page, a new tab shows it again for the same
+          site only after this much time. While you stay on the site in the same
+          tab, it is never shown again.
+        </p>
+        <label for="timeout">Timeout: <strong id="timeout-label"></strong></label>
+        <input type="range" id="timeout" min="0" max="20" step="1" value="5" />
+      </section>
+
+      <section>
+        <h2>Block page</h2>
+        <p class="hint">
+          Edit <code>block.html</code>, <code>block.css</code> and
+          <code>block.js</code> in the extension folder — they are yours to
+          replace entirely. Your JavaScript calls <code>allowThrough()</code> to
+          continue to the site; <code>window.blockedSite</code> and
+          <code>window.blockedUrl</code> hold the blocked hostname and URL.
+          Inline <code>&lt;script&gt;</code> blocks and <code>onclick</code>
+          attributes do not run (browser policy); use
+          <code>block.js</code>. The extension files
+          <code>gate.html</code> and <code>gate.js</code> never need editing.
+        </p>
+      </section>
+
+      <p id="status" role="status"></p>
+    </main>
+    <script src="store.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>
