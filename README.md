@@ -9,7 +9,10 @@ get right come back later, answers you struggle with come back sooner.
 
 1. Open `chrome://extensions`
 2. Turn on **Developer mode** (top right)
-3. Click **Load unpacked** and select this folder
+3. Click **Load unpacked** and select the `src/` folder
+
+For the Chrome Web Store, zip the contents of `src/` (the manifest must be at
+the root of the zip).
 
 ## Configure
 
@@ -84,14 +87,31 @@ fully without it.
 
 ## Files
 
-- `manifest.json` — MV3 manifest (permissions: `storage`, `webNavigation`)
-- `background.js` — service worker: decides when to block, records passes
-- `gate.html` / `gate.js` — shell page Chrome navigates to; loads the block
-  page and provides `allowThrough()`, `window.blockedSite`, `window.blockedUrl`
-- `block.html` / `block.css` / `block.js` — the block page (question, answer
-  check, reveal, spaced repetition)
-- `store.js` — shared store: settings, study sets, CSV parsing, SRS scheduler
-- `options.html` / `options.css` / `options.js` — settings UI
+Everything the extension needs to run lives in `src/`:
+
+- `src/manifest.json` — MV3 manifest (permissions: `storage`, `webNavigation`)
+- `src/background.js` — service worker: decides when to block, records passes,
+  runs the optional AI regrade
+- `src/gate.html` / `src/gate.js` — shell page Chrome navigates to; loads the
+  block page and provides `allowThrough()`, `window.blockedSite`,
+  `window.blockedUrl`
+- `src/block.html` / `src/block.css` / `src/block.js` — the block page
+  (question, answer check, reveal, spaced repetition)
+- `src/store.js` — shared store: settings, study sets, CSV parsing, SRS
+  scheduler
+- `src/options.html` / `src/options.css` / `src/options.js` — settings UI
+- `src/icons/` — toolbar and store icons (16/32/48/128), generated from
+  `icon.svg`
+
+Outside `src/` (not part of the published extension):
+
+- `README.md` — this file
+- `LICENSE` — license
+- `icon.svg` — the icon source
+- `UI-Idea.png` — the original settings-page design mock
+- `test-block.html` — early design draft of the block page
+- `Instructions on base extension.md` — docs for the base extension this
+  project was built on
 - `test-block.html` — early design draft of the block page (not used at runtime)
 
 ## Block page colours
