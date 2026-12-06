@@ -1,14 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "Site Gate",
-  "version": "1.0.0",
-  "description": "Shows your custom block page on selected sites until your JavaScript allows access.",
+  "name": "Block-to-Study",
+  "version": "1.1.0",
+  "description": "Blocked sites become study time: a Jeopardy-style question gates the site, and your spelling schedule decides what comes back.",
   "permissions": ["storage", "webNavigation"],
   "background": {
     "service_worker": "background.js"
   },
   "action": {
     "default_popup": "options.html",
-    "default_title": "Site Gate"
+    "default_title": "Block-to-Study"
   }
 }

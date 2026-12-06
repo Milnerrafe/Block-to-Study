@@ -97,9 +97,122 @@ chrome.webNavigation.onBeforeNavigate.addListener(async (details) => {
   chrome.tabs.update(details.tabId, { url: blockUrl });
 });
 
+// ---------------------------------------------------------------------------
+// Optional AI regrade (Chrome built-in Prompt API, Chrome 138+).
+//
+// The block page applies its heuristic schedule immediately and redirects
+// right away. Afterwards it fires a fire-and-forget 'aiRegrade' message; this
+// service worker (which stays alive after the block page has navigated away)
+// asks the Prompt API to grade the answer 0-5 and refines the card's schedule
+// from the pre-answer snapshot. If the API is unavailable this is a no-op.
+// ---------------------------------------------------------------------------
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const RELEARN_MS = 10 * 60 * 1000;
+const MAX_INTERVAL_DAYS = 365;
+
+// Mirrors scheduleCard() in store.js (the service worker does not load it).
+function scheduleFrom(prev, quality, now) {
+  const s = Object.assign(
+    { interval: 0, ease: 2.5, reps: 0, lapses: 0, streak: 0, due: now },
+    prev || {}
+  );
+  if (typeof s.interval !== 'number' || s.interval < 0) s.interval = 0;
+  if (typeof s.ease !== 'number' || s.ease < 1.3) s.ease = 2.5;
+
+  if (quality <= 2) {
+    s.interval = 0;
+    s.ease = Math.max(1.3, s.ease - 0.2);
+    s.lapses += 1;
+    s.streak = 0;
+    s.due = now + RELEARN_MS;
+  } else if (quality === 3) {
+    s.interval = s.interval === 0 ? 0.5 : Math.min(MAX_INTERVAL_DAYS, s.interval * 1.2);
+    s.ease = Math.max(1.3, s.ease - 0.05);
+    s.reps += 1;
+    s.streak += 1;
+    s.due = now + s.interval * DAY_MS;
+  } else if (quality === 4) {
+    s.interval = s.interval === 0 ? 1 : Math.min(MAX_INTERVAL_DAYS, s.interval * s.ease);
+    s.reps += 1;
+    s.streak += 1;
+    s.due = now + s.interval * DAY_MS;
+  } else {
+    s.interval =
+      s.interval === 0 ? 3 : Math.min(MAX_INTERVAL_DAYS, s.interval * s.ease * 1.3);
+    s.ease = Math.min(3.0, s.ease + 0.1);
+    s.reps += 1;
+    s.streak += 1;
+    s.due = now + s.interval * DAY_MS;
+  }
+  return s;
+}
+
+function aiRegradePrompt(context) {
+  return (
+    'You are grading a student for a spaced-repetition system (SM-2). ' +
+    'Rate their recall of the answer on this scale, 0 to 5:\n' +
+    '5 = instant, confident, perfect first try\n' +
+    '4 = correct on the first try with minor hesitation\n' +
+    '3 = correct but with real difficulty (wrong attempts or a long delay)\n' +
+    '2 = incorrect, but the answer was close or partially recalled\n' +
+    '1 = incorrect with serious difficulty; needed the answer shown\n' +
+    '0 = no recall at all\n' +
+    'Reply with ONLY a single digit 0-5 and nothing else.\n\n' +
+    'Question: ' + context.question + '\n' +
+    'Correct answer: ' + context.answer + '\n' +
+    'Student attempts in order: ' + JSON.stringify(context.attempts) + '\n' +
+    'Answer was revealed to the student: ' + (context.revealed ? 'yes' : 'no') + '\n' +
+    'Seconds from question to final success: ' + Math.round(context.seconds) + '\n'
+  );
+}
+
+async function runAiRegrade(msg) {
+  const LM = (self.ai && self.ai.languageModel) || self.LanguageModel;
+  if (!LM || typeof LM.create !== 'function') return;
+
+  if (typeof LM.availability === 'function') {
+    const availability = await LM.availability();
+    if (availability === 'unavailable') return;
+  }
+
+  const session = await LM.create({ temperature: 0 });
+  const result = await session.prompt(
+    aiRegradePrompt({
+      question: msg.question,
+      answer: msg.answer,
+      attempts: msg.attempts,
+      revealed: msg.revealed,
+      seconds: msg.seconds,
+    })
+  );
+  const quality = parseInt(String(result).trim().slice(0, 1), 10);
+  if (isNaN(quality) || quality < 0 || quality > 5) return;
+
+  const data = await chrome.storage.local.get('studySets');
+  const sets = data.studySets || {};
+  const set = sets[msg.setName];
+  if (!set || !set.srs || typeof msg.question !== 'string') return;
+
+  // Regrade from the pre-answer snapshot so intervals are not double-counted.
+  set.srs[msg.question] = scheduleFrom(msg.prevState, quality, Date.now());
+  await chrome.storage.local.set({ studySets: sets });
+}
+
+// ---------------------------------------------------------------------------
+// Messaging
+// ---------------------------------------------------------------------------
+
 // Called by block.js when the custom page invokes allowThrough().
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (!msg || msg.type !== 'allowThrough') return;
+  if (!msg) return;
+
+  if (msg.type === 'aiRegrade') {
+    runAiRegrade(msg).catch(() => {}); // AI is a bonus, never a requirement
+    return; // no response needed
+  }
+
+  if (msg.type !== 'allowThrough') return;
 
   const tabId = sender.tab && sender.tab.id;
   const target = msg.target;

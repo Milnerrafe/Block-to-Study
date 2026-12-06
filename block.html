@@ -2,37 +2,42 @@
 <html>
   <head>
     <meta charset="utf-8" />
-    <title>Site blocked — demo</title>
+    <title>Site blocked — study time</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/allo-font@1.2.3/allo.css" />
     <link rel="stylesheet" href="block.css" />
   </head>
   <body>
-    <main>
-      <h1 id="site-name">This site is blocked</h1>
+    <main class="card">
+      <p id="question" class="question">Loading your study set…</p>
 
-      <p class="demo-note">
-        This is a <strong>demo block page</strong>. It shows the three things
-        your page gets from the extension:
-      </p>
-      <ul class="demo-note">
-        <li><code>window.blockedSite</code> — the hostname that was blocked</li>
-        <li><code>window.blockedUrl</code> — the full URL that was requested</li>
-        <li><code>allowThrough()</code> — call it to continue to the site</li>
-      </ul>
+      <section id="reveal" class="reveal" hidden>
+        <p class="reveal-label">Not quite — the correct spelling is:</p>
+        <p id="reveal-answer" class="reveal-answer"></p>
+      </section>
 
-      <p id="countdown-line">
-        Continue unlocks in <strong id="countdown">5</strong> seconds…
-      </p>
+      <form id="answer-form">
+        <input
+          type="text"
+          id="answer-input"
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          placeholder="Type your answer"
+        />
+        <button type="submit" id="check">Check</button>
+      </form>
 
-      <button id="continue" disabled>Continue to site</button>
-
-      <p class="demo-note">
-        Replace <code>block.html</code>, <code>block.css</code> and
-        <code>block.js</code> with your own page. Keep your JavaScript in
-        <code>block.js</code> (inline <code>&lt;script&gt;</code> blocks do not
-        run on extension pages). The extension files <code>gate.html</code> and
-        <code>gate.js</code> never need editing.
-      </p>
+      <section id="no-set" class="no-set" hidden>
+        <p class="no-set-msg">No study set imported yet.</p>
+        <p class="no-set-hint">
+          Open the Block-to-Study popup and import a CSV to turn blocking into
+          study time. You can continue for now.
+        </p>
+        <button type="button" id="continue-anyway">Continue to site</button>
+      </section>
     </main>
+    <script src="store.js"></script>
     <script src="block.js"></script>
   </body>
 </html>

@@ -1,54 +1,177 @@
+/* Block-to-Study — block page.
+   The background is a gradient by default; to use an image instead, set
+   --bg-image below to url("...") — it is layered over the gradient. */
+
+:root {
+  --bg-image: none;
+  --brand: #db2777;
+  --accent: #0b6cff;
+  --ink: #1c1c1e;
+  --bg-gradient: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+}
+
+/* Colour themes, selectable in the options popup. */
+body.theme-sunset {
+  --bg-gradient: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+}
+body.theme-ocean {
+  --bg-gradient: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+}
+body.theme-forest {
+  --bg-gradient: linear-gradient(135deg, #34d399 0%, #0f766e 100%);
+}
+body.theme-midnight {
+  --bg-gradient: linear-gradient(135deg, #334155 0%, #0f172a 100%);
+}
+body.theme-ember {
+  --bg-gradient: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  background: #ffffff;
-  color: #222222;
   margin: 0;
+  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
-}
-
-main {
-  max-width: 520px;
+  font-family: 'Allo', system-ui, sans-serif;
+  font-optical-sizing: auto;
+  color: var(--ink);
+  background-image: var(--bg-image), var(--bg-gradient);
+  background-position: center;
+  background-size: cover;
   padding: 24px;
-  border: 1px solid #cccccc;
 }
 
-h1 {
-  font-size: 20px;
-  font-weight: normal;
-  border-bottom: 1px solid #cccccc;
-  padding-bottom: 8px;
+.card {
+  background-color: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  width: 75%;
+  max-width: 600px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  padding: 30px;
+  gap: 16px;
 }
 
-.demo-note {
-  color: #555555;
-  font-size: 13px;
+.question {
+  margin: 0;
+  padding: 0;
+  font-size: 24px;
+  line-height: 1.35;
+  font-weight: 550;
 }
 
-code {
-  font-family: ui-monospace, Menlo, Consolas, monospace;
-  font-size: 12px;
-  background: #f2f2f2;
-  padding: 1px 3px;
+/* Shown between the question and the input after a wrong answer. */
+.reveal {
+  border-left: 4px solid var(--brand);
+  background: rgba(219, 39, 119, 0.08);
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin: 0;
+}
+
+.reveal-label {
+  margin: 0 0 4px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brand);
+}
+
+.reveal-answer {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+#answer-form {
+  display: flex;
+  gap: 10px;
+}
+
+#answer-input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 17px;
+  border: 1.5px solid rgba(28, 28, 30, 0.2);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--ink);
+  outline: none;
+}
+
+#answer-input:focus {
+  border-color: var(--accent);
+}
+
+#answer-input.shake {
+  animation: shake 0.35s;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
 }
 
 button {
   font-family: inherit;
-  font-size: 14px;
-  padding: 6px 14px;
-  border: 1px solid #888888;
-  background: #efefef;
-  color: #222222;
+  font-size: 16px;
+  font-weight: 650;
+  height: 48px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #ffffff;
   cursor: pointer;
 }
 
 button:hover:enabled {
-  background: #e2e2e2;
+  filter: brightness(1.08);
 }
 
-button:disabled {
-  color: #999999;
-  cursor: not-allowed;
+button:active:enabled {
+  transform: translateY(1px);
+}
+
+.no-set {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.no-set-msg {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  color: #0a7d33;
+}
+
+.no-set-hint {
+  margin: 0;
+  font-size: 15px;
+  color: rgba(28, 28, 30, 0.7);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  .card {
+    width: 100%;
+    padding: 22px;
+  }
 }
